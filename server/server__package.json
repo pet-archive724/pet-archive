@@ -1,1 +1,0 @@
-{"devDependencies":{"wrangler":"^3.0.0"},"name":"pet-case-cloud","private":true,"scripts":{"deploy":"wrangler deploy","dev":"wrangler dev","test":"node test/smoke.mjs"},"type":"module","version":"1.1.0"}
