@@ -1,0 +1,1136 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>宠物档案</title>
+  <style>
+:root{
+  color-scheme:light;
+  --bg:#f6f7f6;--card:#ffffff;--text:#1a1d1b;--muted:#8a918c;--line:#eef0ee;
+  --accent:#07a05a;--accent-dark:#068a4d;--accent-soft:#e7f6ee;
+  --danger:#d64545;--warning-bg:#fff6e8;--warning-text:#8a5a00;
+  --shadow:none;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--text);
+  font-family:system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif;line-height:1.55}
+.topbar{display:flex;justify-content:space-between;align-items:flex-end;gap:14px;
+  padding:20px 20px 10px;background:var(--bg)}
+.topbar h1{margin:0;font-size:30px;font-weight:800;letter-spacing:.5px}
+.topbar p{margin:2px 0 0;color:var(--muted);font-size:13px}
+main{width:min(760px,100%);margin:0 auto;padding:8px 16px 110px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:20px;padding:20px;margin-bottom:14px}
+button,input,select,textarea{font:inherit}
+button{min-height:46px;border:none;border-radius:14px;padding:10px 18px;background:#f0f2f0;color:var(--text);cursor:pointer;font-weight:600}
+button.primary{background:var(--accent);color:#fff;font-weight:700}
+button.danger{color:var(--danger);background:#fdf0f0}
+button.ghost{background:transparent;color:var(--muted);font-weight:500}
+#newCaseBtn{border-radius:999px;padding:10px 20px;white-space:nowrap}
+input,select,textarea{width:100%;min-height:48px;margin-top:6px;padding:11px 14px;border:1.5px solid transparent;
+  border-radius:14px;background:#f4f6f4;color:var(--text);outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--accent);background:#fff}
+textarea{resize:vertical}
+label{display:block;margin-bottom:16px;font-weight:600;font-size:14px;color:#3c423e}
+.field{margin-bottom:16px}.field>label{margin-bottom:0}
+input.locked,select.locked{background:#ecefec;color:#7c847e;opacity:.85}
+.lock-hint{background:var(--warning-bg);color:var(--warning-text);border-radius:14px;padding:10px 14px;font-size:13px;margin:0 0 16px}
+.hint{color:var(--muted);font-size:13px}
+.searchbar{display:flex;gap:10px;align-items:center;margin-bottom:12px}
+.searchbar input{margin:0;border-radius:999px;background:#fff;box-shadow:var(--shadow);padding-left:18px}
+.searchbar select{margin:0;width:auto;flex:0 0 auto;border-radius:999px;background:#fff;box-shadow:var(--shadow)}
+.sync-line{width:100%;display:flex;align-items:center;gap:8px;background:#fff;border-radius:999px;
+  padding:10px 16px;margin-bottom:16px;box-shadow:var(--shadow);font-size:13px;color:var(--muted);font-weight:500;text-align:left}
+.sync-line .dot{width:8px;height:8px;border-radius:50%;background:#c9cfcb;flex:0 0 auto}
+.sync-line.ok .dot{background:var(--accent)}
+.sync-line .go{margin-left:auto;color:var(--accent);font-weight:700}
+.list-head{display:flex;justify-content:space-between;align-items:center;margin:4px 2px 10px}
+.list-head .hint{margin:0}
+.case-list{display:grid;gap:12px}
+.case-card{width:100%;text-align:left;padding:18px;border-radius:20px;display:flex;gap:14px;align-items:flex-start;
+  background:#fff;border:1px solid var(--line);font-weight:400}
+.avatar{flex:0 0 auto;width:52px;height:52px;border-radius:16px;background:var(--accent-soft);color:var(--accent-dark);
+  display:grid;place-items:center;font-size:22px;font-weight:800}
+.case-main{flex:1;min-width:0;display:grid;gap:3px}
+.case-top{display:flex;align-items:center;gap:8px}
+.case-card h2{margin:0;font-size:19px;font-weight:750}
+.case-card.just-saved{outline:3px solid var(--accent);outline-offset:-3px}
+.badge.saved-badge{background:var(--accent);color:#fff}
+.case-meta,.case-diagnosis{color:var(--muted);font-size:13.5px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.badge{display:inline-block;width:fit-content;padding:2px 10px;border-radius:999px;background:var(--accent-soft);
+  color:var(--accent-dark);font-size:12px;font-weight:700;flex:0 0 auto}
+.badge.warn{background:#fff1de;color:#b06f00}
+.badge.gray{background:#eff1ef;color:#7c847e}
+.empty{text-align:center;color:var(--muted);padding:44px 20px}
+.empty h2{color:var(--text);margin:0 0 6px}
+.detail-head{display:flex;justify-content:space-between;gap:10px;margin-bottom:14px}
+#detailTitle h2{margin:0 0 4px;font-size:28px;font-weight:800}
+#detailTitle p{margin:0 0 16px;color:var(--muted)}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:12px;margin-bottom:4px;scrollbar-width:none}
+.tabs::-webkit-scrollbar{display:none}
+.tabs button{flex:0 0 auto;border-radius:999px;background:#fff;box-shadow:var(--shadow);min-height:42px}
+.tabs button.active{background:var(--accent);color:#fff;font-weight:700}
+.detail-tabs{display:grid;grid-template-columns:repeat(3,1fr);overflow:visible}
+.detail-tabs button{width:100%}
+.photo-entry{width:100%;min-height:56px;border-radius:18px;font-size:17px;margin:0 0 14px;background:var(--accent-soft);color:var(--accent);font-weight:700}
+#toast.clickable{pointer-events:auto;cursor:pointer;text-decoration:underline;text-underline-offset:3px}
+.grid{display:grid;grid-template-columns:1fr;gap:0 14px;align-items:end}
+.form-actions{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.form-actions .primary{flex:1}
+.warning{background:var(--warning-bg);color:var(--warning-text);padding:12px 14px;border-radius:14px;font-size:14px}
+.result{display:grid;gap:8px;margin-top:16px}
+.result:empty{margin-top:0}
+.result-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.result-item{background:var(--accent-soft);border-radius:16px;padding:14px}
+.result-item strong{display:block;font-size:22px}
+.chart-picker{max-width:240px;margin-top:20px}
+.chart{width:100%;min-height:180px;background:#fbfcfb;border-radius:16px}
+.table-wrap{overflow-x:auto;margin-top:14px}
+table{width:100%;border-collapse:collapse;min-width:680px}
+th,td{padding:9px;border-bottom:1px solid var(--line);text-align:left;white-space:nowrap}
+.attachment-list{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:14px}
+.attachment{border-radius:18px;overflow:hidden;background:#fff;box-shadow:var(--shadow)}
+.attachment img{display:block;width:100%;height:220px;object-fit:cover;background:#eef2f0}
+.attachment .pdf{display:grid;place-items:center;height:170px;background:#f1f5f3;font-size:42px}
+.attachment-body{padding:12px;display:grid;gap:6px}
+.attachment-body .name{overflow-wrap:anywhere;font-weight:700}
+.home-photo{width:100%;min-height:68px;border-radius:20px;font-size:19px;margin-bottom:14px;display:flex;align-items:center;justify-content:center;gap:10px}
+.home-photo small{font-size:13px;font-weight:500;opacity:.85}
+.modal-choices{display:grid;gap:10px;max-height:50vh;overflow-y:auto;margin-bottom:4px}
+.modal-choices button{width:100%;text-align:left;border-radius:14px;padding:14px 16px}
+.photo-actions{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:6px}
+.photo-actions button{min-height:64px;border-radius:18px;font-size:16px}
+.account-card{display:flex;align-items:center;gap:14px}
+.account-card .avatar{border-radius:50%;width:56px;height:56px}
+.account-card h2{margin:0;font-size:20px}
+.account-card p{margin:2px 0 0;color:var(--muted);font-size:13.5px}
+.sync-big{width:100%;min-height:54px;border-radius:16px;font-size:16px;margin-top:4px}
+.switch-row{display:flex;align-items:center;justify-content:space-between;padding:6px 0 14px;font-weight:600;font-size:14px}
+.switch-row input{width:22px;height:22px;min-height:0;margin:0;accent-color:var(--accent)}
+.bottom-nav{position:fixed;left:0;right:0;bottom:0;z-index:20;display:flex;background:#fff;
+  border-top:1px solid var(--line);padding:6px 24px calc(8px + env(safe-area-inset-bottom))}
+.bottom-nav button{flex:1;background:transparent;display:flex;flex-direction:column;align-items:center;gap:2px;
+  color:#9aa39d;font-size:12px;font-weight:600;padding:6px 0 2px;min-height:0;border-radius:14px}
+.bottom-nav button svg{width:25px;height:25px}
+.bottom-nav button.active{color:var(--accent)}
+#toast{position:fixed;left:50%;bottom:104px;transform:translateX(-50%);max-width:calc(100vw - 32px);
+  padding:11px 18px;border-radius:999px;background:#1d2420;color:#fff;opacity:0;pointer-events:none;z-index:30;text-align:center}
+#toast.show{opacity:1}
+#undoBar{position:fixed;left:16px;right:16px;bottom:104px;z-index:31;display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:16px;background:#1d2420;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#undoBar span{flex:1;font-size:14.5px}
+#undoBar button{flex:0 0 auto;background:transparent;color:#5eead4;font-weight:700;min-height:38px;padding:6px 10px}
+#saveErrorBar{position:fixed;left:16px;right:16px;top:12px;z-index:41;display:flex;align-items:center;gap:12px;
+  padding:12px 16px;border-radius:16px;background:#c0392b;color:#fff;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+#saveErrorBar span{flex:1;font-size:14.5px;font-weight:600}
+#saveErrorBar button{flex:0 0 auto;background:#fff;color:#c0392b;font-weight:700;min-height:38px;padding:6px 14px;border-radius:999px}
+@media(min-width:720px){.grid{grid-template-columns:repeat(2,1fr)}.result-grid{grid-template-columns:repeat(4,1fr)}}
+@media(prefers-color-scheme:dark){
+  :root{color-scheme:dark;--bg:#121514;--card:#1c201e;--text:#eef3f0;--muted:#9aa69e;--line:#2a2f2c;--accent-soft:#173b2c;--shadow:none}
+  button{background:#262b28}.searchbar input,.searchbar select,.sync-line,.case-card,.tabs button,.attachment{background:#1c201e}
+  input,select,textarea{background:#232825}.bottom-nav{background:#181c1a}
+  .badge.gray{background:#2a2f2c;color:#aeb8b1}.chart{background:#171b19}
+}
+
+.modal-mask{position:fixed;inset:0;background:rgba(20,28,24,.45);z-index:40;display:grid;place-items:center;padding:24px}
+.modal{background:#fff;color:#1a1d1b;border-radius:22px;padding:24px;width:min(400px,100%);box-shadow:0 8px 28px rgba(0,0,0,.18)}
+.modal h3{margin:0 0 8px;font-size:19px;color:#1a1d1b}
+.modal p{margin:0 0 16px;color:#6b736d;font-size:14.5px;white-space:pre-line;max-height:46vh;overflow-y:auto}
+.modal label{margin:0;color:#1a1d1b}
+.modal input{background:#f4f6f4;color:#1a1d1b;border:1.5px solid #dfe5e0}
+.modal input:focus{background:#fff;border-color:var(--accent)}
+.modal .form-actions{margin-top:18px}
+.modal .form-actions button{flex:1}
+@media(prefers-color-scheme:dark){.modal{background:#202623;color:#eef3f0}.modal h3,.modal label{color:#eef3f0}.modal p{color:#9aa69e}.modal input{background:#2a2f2c;color:#eef3f0;border-color:#3a403c}.modal input:focus{background:#232825}}
+
+.rec-list{display:grid;gap:10px;margin-top:14px}
+.rec{background:#f7f9f7;border-radius:16px;padding:14px 16px;display:flex;gap:12px;align-items:flex-start}
+.rec-main{flex:1;min-width:0;display:grid;gap:2px}
+.rec h3{margin:0;font-size:16px}
+.rec .meta{color:var(--muted);font-size:13.5px}
+.rec button{min-height:38px;padding:6px 12px;flex:0 0 auto}
+.badge.over{background:#fdecec;color:#c0392b}
+.call-btn{display:inline-flex;align-items:center;min-height:46px;padding:10px 18px;border-radius:14px;background:var(--accent-soft);color:var(--accent-dark);font-weight:700;text-decoration:none}
+.allergy-line{color:#c0392b;font-weight:700;margin:0 0 10px}
+#detailTitle .vet-line{margin:-8px 0 14px}
+#detailTitle .vet-line a{color:var(--accent-dark);font-weight:700;text-decoration:none}
+.remind-card{width:100%;text-align:left;background:#fff;box-shadow:var(--shadow);border-radius:18px;padding:16px 18px;display:flex;gap:12px;align-items:center;font-weight:400}
+.remind-main{flex:1;display:grid;gap:2px}
+.remind-main h3{margin:0;font-size:16.5px}
+.chips{display:flex;gap:8px;overflow-x:auto;padding:2px 0 12px;scrollbar-width:none}
+.chips::-webkit-scrollbar{display:none}
+.chips button{flex:0 0 auto;border-radius:999px;background:#fff;box-shadow:var(--shadow);min-height:40px;padding:8px 16px}
+.chips button.active{background:var(--accent);color:#fff}
+.steps{text-align:left;display:grid;gap:8px;margin:14px 0 18px;color:var(--text)}
+.steps span{background:var(--accent-soft);border-radius:12px;padding:10px 14px;font-size:14px}
+.guide{display:flex;gap:12px;align-items:center;background:var(--warning-bg);color:var(--warning-text);border-radius:18px;padding:14px 16px;margin-bottom:14px;font-size:14.5px}
+.guide button{margin-left:auto;flex:0 0 auto;background:#fff}
+details.more{margin-bottom:8px}details.more summary{cursor:pointer;font-weight:700;padding:8px 0;color:var(--accent-dark)}
+.remind-card{cursor:pointer}.remind-card .done-btn{flex:0 0 auto;background:var(--accent);color:#fff;border-radius:999px;padding:8px 16px}
+.course{border:1.5px solid var(--line);border-radius:18px;padding:16px;margin-top:14px}
+.course-head{display:flex;gap:10px;align-items:center}.course-head h3{margin:0;flex:1}
+.course-head select{width:auto;margin:0;min-height:42px}
+.med-check{display:flex;gap:8px;flex-wrap:wrap;margin:8px 0}
+.med-check label{display:flex;align-items:center;gap:6px;margin:0;background:#f4f6f4;border-radius:999px;padding:8px 14px}
+.med-check input{width:20px;height:20px;min-height:0;margin:0;accent-color:var(--accent)}
+.sub{margin:18px 0 4px;font-size:16px}
+@media(prefers-color-scheme:dark){.chips button{background:#1c201e}.med-check label{background:#232825}.guide button{background:#2a2f2c}}
+@media(prefers-color-scheme:dark){.rec{background:#232825}.remind-card{background:#1c201e}}
+
+/* ===== 1.3.17 暖黄信息流改版 ===== */
+:root{--bg:#fff3da;--card:#fffcf4;--text:#3d2c17;--muted:#a07c4f;--line:#f4e2ba;
+  --accent:#e8890c;--accent-dark:#b96a00;--accent-soft:#fdeecb;
+  --warning-bg:#fff0d2;--warning-text:#92580a;
+  --shadow:0 8px 24px rgba(205,130,20,.14)}
+body{background:linear-gradient(180deg,#ffe9bd 0,#fff3da 240px,#fff8ea 100%);min-height:100vh}
+.topbar{background:transparent;padding:26px 20px 6px;align-items:center}
+.topbar h1{font-size:34px;color:#4a3208;letter-spacing:1px}
+.topbar h1::before{content:"🐾 "}
+.topbar p{color:#b07f3a;font-weight:600}
+main{padding-top:10px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:24px;box-shadow:var(--shadow)}
+button{background:#fdeed0;color:#5b421a}
+button.primary{background:linear-gradient(135deg,#f6a609,#e8890c);color:#fff;box-shadow:0 8px 20px rgba(232,137,12,.35)}
+button.danger{background:#fde8e0}
+#newPetBtn{padding:12px 22px;font-size:16px}
+input,select,textarea{background:#fff6e0;color:var(--text)}
+input:focus,select:focus,textarea:focus{background:#fffdf6;border-color:var(--accent)}
+input.locked,select.locked{background:#f3e7cd;color:#a68a5c}
+label{color:#5b421a}
+.searchbar input,.searchbar select{background:#fffdf6;box-shadow:var(--shadow)}
+.chips button,.tabs button{background:#fffdf6;color:#7a5a24;box-shadow:0 4px 14px rgba(205,130,20,.12)}
+.chips button.active,.tabs button.active{background:linear-gradient(135deg,#f6a609,#e8890c);color:#fff}
+.badge{background:var(--accent-soft);color:var(--accent-dark)}
+.badge.gray{background:#f3e7cd;color:#a07c4f}
+.badge.warn{background:#ffe1a8;color:#92580a}
+.avatar{background:linear-gradient(145deg,#ffd98a,#ffb84d);color:#7a4d00}
+.home-photo{min-height:84px;border-radius:26px;font-size:23px;justify-content:flex-start;padding:18px 22px;text-align:left}
+.home-photo .hp-icon{font-size:34px;background:rgba(255,255,255,.28);border-radius:18px;width:58px;height:58px;display:grid;place-items:center;flex:0 0 auto}
+.home-photo .hp-text{display:grid;gap:1px}
+.home-photo small{font-size:13.5px;opacity:.92}
+.quick-row{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.quick-row button{background:#fffdf6;border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 18px rgba(205,130,20,.12);
+  display:flex;flex-direction:column;align-items:center;gap:5px;padding:14px 4px 11px;font-size:13px;color:#7a5a24;min-height:0}
+.quick-row .q-icon{font-size:24px;line-height:1}
+.feed-head{display:flex;align-items:baseline;justify-content:space-between;margin:20px 2px 10px}
+.feed-head h2{margin:0;font-size:19px;color:#4a3208}
+.feed-head span{color:var(--muted);font-size:12.5px}
+.today-card{background:linear-gradient(135deg,#fff8e6,#ffeec4);border:1px solid #f6dc9f;border-radius:24px;
+  padding:8px 16px;box-shadow:var(--shadow)}
+.today-item{width:100%;display:flex;align-items:center;gap:12px;background:transparent;text-align:left;
+  padding:12px 2px;border-radius:0;min-height:0;font-weight:400}
+.today-item+.today-item{border-top:1px dashed #eed49a}
+.today-item .t-icon{font-size:22px;flex:0 0 auto;width:42px;height:42px;border-radius:14px;background:#fff3d6;display:grid;place-items:center}
+.today-item .t-main{flex:1;min-width:0;display:grid;gap:1px}
+.today-item .t-main b{font-size:15.5px;color:#4a3208;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-item .t-main span{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.today-empty{padding:18px 4px;color:#92580a;font-size:15px}
+.recent-strip{display:flex;gap:12px;overflow-x:auto;padding:2px 2px 10px;scrollbar-width:none}
+.recent-strip::-webkit-scrollbar{display:none}
+.recent-item{flex:0 0 auto;width:132px;background:#fffdf6;border:1px solid var(--line);border-radius:20px;overflow:hidden;
+  padding:0;text-align:left;box-shadow:0 6px 18px rgba(205,130,20,.14);min-height:0}
+.recent-item img{display:block;width:132px;height:110px;object-fit:cover;background:#fdeed0}
+.recent-item .r-body{display:grid;gap:0;padding:8px 11px 10px}
+.recent-item .r-body b{font-size:13.5px;color:#4a3208;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.recent-item .r-body span{font-size:11.5px;color:var(--muted)}
+.recent-invite{width:100%;border:2px dashed #f0cf8a;background:#fff8e6;border-radius:24px;padding:22px;
+  color:#92580a;font-size:15.5px;box-shadow:none}
+.case-list{gap:12px}
+.case-card{width:100%;text-align:left;padding:0;border-radius:22px;overflow:hidden;background:#fffdf6;border:1px solid var(--line);
+  box-shadow:0 6px 18px rgba(205,130,20,.13);display:block}
+.case-card.just-saved{outline:3px solid var(--accent);outline-offset:-3px}
+.case-head .badge{background:rgba(255,243,214,.92)}
+.case-head .badge.over{background:#fdecec;color:#c0392b}
+.case-head .badge.saved-badge{background:#fff;color:#b96a00}
+.case-body{padding:13px 16px 14px;display:grid;gap:3px}
+.case-head{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.case-head h2{margin:0;font-size:21px;font-weight:850;color:#4a3208}
+.case-head .case-go{margin-left:auto;font-size:24px;line-height:1;color:#d97706}
+.case-body .case-meta{font-size:14px;color:#8a6a38}
+.fx-stat-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:10px 0}
+.fx-stat{background:#fff6e0;border:1px solid var(--line);border-radius:16px;padding:12px;text-align:center}
+.fx-stat b{display:block;font-size:19px;color:#92580a}.fx-stat span{font-size:12.5px;color:var(--muted)}
+.fx-bar-row{display:grid;grid-template-columns:64px 1fr 76px;gap:8px;align-items:center;margin:6px 0;font-size:13px}
+.fx-bar{height:12px;background:#fdeed0;border-radius:999px;overflow:hidden}.fx-bar i{display:block;height:100%;background:linear-gradient(90deg,#f6a609,#d97706);border-radius:999px}
+.fx-timer{font-size:34px;font-weight:850;color:#92580a;text-align:center;margin:8px 0}
+.fx-today{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0}.fx-today span{background:#fff6e0;border:1px solid var(--line);border-radius:999px;padding:5px 12px;font-size:13.5px}
+.case-body .case-next{display:flex;align-items:center;gap:8px;font-size:14px;color:#5b421a;font-weight:600}
+.empty{padding:52px 22px}
+.empty .empty-paw{font-size:62px;line-height:1.1}
+.empty h2{font-size:22px;color:#4a3208}
+.steps span{background:#fff3d6;color:#7a5a24}
+.photo-entry{background:linear-gradient(135deg,#fdeecb,#ffe3a8);color:#92580a;box-shadow:var(--shadow)}
+.rec{background:#fff6e0}
+.result-item{background:#fdeecb}
+.attachment{background:#fffdf6;box-shadow:var(--shadow);border:1px solid var(--line)}
+.attachment img{background:#fdeed0}
+.chart{background:#fff8e6}
+.guide{background:#fff0d2}
+.guide button{background:#fffdf6}
+.med-check label{background:#fff6e0}
+.course{border-color:var(--line);background:#fffdf6}
+.call-btn{background:var(--accent-soft);color:var(--accent-dark)}
+.bottom-nav{background:#fff8e8;border-top:1px solid var(--line);box-shadow:0 -6px 24px rgba(205,130,20,.12)}
+.bottom-nav button{color:#b99a68}
+.bottom-nav button.active{color:#d97706;background:#fdeecb}
+#toast{background:#4a3208}
+#undoBar{background:#4a3208}
+.modal{background:#fffaf0;color:#3d2c17}
+.modal h3,.modal label{color:#3d2c17}
+.modal p{color:#a07c4f}
+.modal input{background:#fff6e0;color:#3d2c17;border-color:#f4e2ba}
+@media(prefers-color-scheme:dark){
+  :root{--bg:#241a0d;--card:#32240f;--text:#f7ead2;--muted:#c4a26e;--line:#4a3818;
+    --accent:#f0a832;--accent-dark:#ffc65c;--accent-soft:#4a3410;--warning-bg:#45300e;--warning-text:#ffcf87;
+    --shadow:0 8px 24px rgba(0,0,0,.35)}
+  body{background:linear-gradient(180deg,#3a2a10 0,#241a0d 260px)}
+  .topbar h1,.feed-head h2,.today-item .t-main b,.recent-item .r-body b,.empty h2{color:#ffe9bd}
+  .topbar p{color:#d9b678}
+  button{background:#45300e;color:#f7ead2}
+  button.primary{background:linear-gradient(135deg,#f6a609,#d97706);color:#fff}
+  input,select,textarea{background:#3a2a10;color:#f7ead2}
+  input:focus,select:focus,textarea:focus{background:#45300e}
+  input.locked,select.locked{background:#33260f;color:#a68a5c}
+  label{color:#e8d3a8}
+  .searchbar input,.searchbar select,.chips button,.tabs button,.quick-row button,.recent-item,.case-card,.attachment{background:#32240f}
+  .chips button,.tabs button,.quick-row button{color:#e8d3a8}
+  .today-card{background:linear-gradient(135deg,#3a2a10,#45300e);border-color:#5a451a}
+  .today-item .t-icon{background:#4a3410}
+  .today-item+.today-item{border-top-color:#5a451a}
+  .today-empty{color:#ffcf87}
+  .recent-invite{background:#32240f;border-color:#5a451a;color:#ffcf87}
+  .case-head h2{color:#ffe9bd}
+  .case-body .case-meta{color:#c4a26e}
+  .case-body .case-next{color:#f7ead2}
+  .steps span,.rec,.med-check label{background:#3a2a10;color:#e8d3a8}
+  .result-item{background:#4a3410}
+  .attachment img{background:#3a2a10}
+  .chart{background:#2c2010}
+  .guide{background:#45300e}.guide button{background:#32240f}
+  .course{background:#2c2010}
+  .bottom-nav{background:#241a0d}
+  .bottom-nav button{color:#a68a5c}
+  .bottom-nav button.active{color:#ffc65c;background:#4a3410}
+  .modal{background:#32240f;color:#f7ead2}
+  .modal h3,.modal label{color:#f7ead2}
+  .modal p{color:#c4a26e}
+  .modal input{background:#3a2a10;color:#f7ead2;border-color:#4a3818}
+  .badge.gray{background:#45300e;color:#c4a26e}
+}
+
+/* ===== 1.3.20 成长时间轴 ===== */
+.entry-row{display:grid;grid-template-columns:1fr 1fr;gap:12px;margin-bottom:14px}
+.entry-row .photo-entry{font-size:16px;line-height:1.35;padding:12px 8px;min-height:60px;overflow-wrap:anywhere}
+#detailView>.photo-entry{font-size:15.5px;line-height:1.4;padding:12px 14px;overflow-wrap:anywhere}
+.entry-row .photo-entry{margin:0}
+.timeline-entry{background:linear-gradient(135deg,#f6a609,#e8890c);color:#fff;box-shadow:0 8px 20px rgba(232,137,12,.35)}
+.tl-summary{display:flex;gap:10px;flex-wrap:wrap;margin-bottom:6px}
+.tl-summary span{background:#fdeecb;color:#92580a;border-radius:999px;padding:5px 13px;font-size:13px;font-weight:700}
+.tl-month{margin:22px 0 4px;font-size:16px;color:#92580a}
+.tl-list{position:relative;margin:6px 0 0 10px;padding-left:26px;border-left:3px solid #f0cf8a;display:grid;gap:12px}
+.tl-item{position:relative;width:100%;text-align:left;background:#fff6e0;border:1px solid var(--line);border-radius:18px;
+  padding:13px 15px;display:flex;gap:12px;align-items:flex-start;font-weight:400;min-height:0}
+.tl-item::before{content:"";position:absolute;left:-35px;top:20px;width:13px;height:13px;border-radius:50%;
+  background:#f6a609;border:3px solid #fff3da;box-shadow:0 0 0 2px #f0cf8a}
+.tl-icon{font-size:23px;flex:0 0 auto;width:44px;height:44px;border-radius:14px;background:#fdeecb;display:grid;place-items:center}
+.tl-main{flex:1;min-width:0;display:grid;gap:1px}
+.tl-main b{font-size:15.5px;color:#4a3208;overflow-wrap:anywhere}
+.tl-main span{font-size:13px;color:var(--muted);overflow-wrap:anywhere}
+.tl-thumb{width:74px;height:74px;object-fit:cover;border-radius:14px;flex:0 0 auto;background:#fdeed0}
+.tl-more{width:100%;margin-top:16px}
+/* ===== 1.3.23 主页露出全部实用入口 ===== */
+.home-sentence{width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin-top:4px;
+  background:linear-gradient(135deg,#fff8e6,#ffe3a8);border:1.5px solid #f0cf8a;border-radius:26px;
+  padding:16px 18px;box-shadow:var(--shadow);min-height:0}
+.home-sentence .hs-icon{font-size:30px;width:56px;height:56px;border-radius:18px;background:#fff3d6;display:grid;place-items:center;flex:0 0 auto}
+.home-sentence .hs-text{flex:1;min-width:0;display:grid;gap:1px}
+.home-sentence .hs-text b{font-size:19px;color:#4a3208}
+.home-sentence .hs-text small{font-size:13px;color:#a07c4f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hs-go{font-size:26px;color:#d97706;font-weight:800;flex:0 0 auto}
+.home-stats{margin:10px 4px 0;color:#a07c4f;font-size:13px;font-weight:600}
+.daily-quick{display:grid;grid-template-columns:repeat(6,1fr);gap:8px}
+.daily-quick button{background:#fffdf6;border:1px solid var(--line);border-radius:18px;box-shadow:0 6px 18px rgba(205,130,20,.12);
+  display:flex;flex-direction:column;align-items:center;gap:4px;padding:13px 2px 10px;font-size:13px;color:#7a5a24;min-height:0}
+.daily-quick button span{font-size:24px;line-height:1}
+.card-grid{display:grid;grid-template-columns:repeat(4,1fr);gap:10px}
+.card-grid button{background:#fffdf6;border:1px solid var(--line);border-radius:20px;box-shadow:0 6px 18px rgba(205,130,20,.12);
+  display:flex;flex-direction:column;align-items:center;gap:3px;padding:15px 4px 12px;font-size:14px;color:#5b421a;min-height:0}
+.card-grid button span{font-size:27px;line-height:1.1}
+.card-grid button small{font-size:11px;color:var(--muted);font-weight:500}
+.smart-row{display:grid;gap:10px}
+.smart-row button{width:100%;display:flex;align-items:center;gap:13px;text-align:left;background:#fffdf6;
+  border:1px solid var(--line);border-radius:22px;padding:15px 17px;box-shadow:var(--shadow);min-height:0}
+.smart-row .s-icon{font-size:26px;width:50px;height:50px;border-radius:16px;background:#fdeecb;display:grid;place-items:center;flex:0 0 auto}
+.smart-row .s-main{flex:1;min-width:0;display:grid;gap:1px}
+.smart-row .s-main b{font-size:16.5px;color:#4a3208}
+.smart-row .s-main small{font-size:13px;color:var(--muted);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.supply-done{flex:0 0 auto;background:linear-gradient(135deg,#f6a609,#e8890c);color:#fff;border-radius:999px;
+  padding:8px 16px;min-height:38px;font-size:14px}
+@media(prefers-color-scheme:dark){
+  .home-sentence{background:linear-gradient(135deg,#3a2a10,#45300e);border-color:#5a451a}
+  .home-sentence .hs-icon{background:#4a3410}
+  .home-sentence .hs-text b,.smart-row .s-main b{color:#ffe9bd}
+  .home-sentence .hs-text small,.home-stats{color:#c4a26e}
+  .daily-quick button,.card-grid button,.smart-row button{background:#32240f;color:#e8d3a8}
+  .smart-row .s-icon{background:#4a3410}
+}
+@media(prefers-color-scheme:dark){
+  .tl-summary span{background:#4a3410;color:#ffcf87}
+  .tl-month{color:#ffcf87}
+  .tl-list{border-left-color:#5a451a}
+  .tl-item{background:#3a2a10}
+  .tl-item::before{border-color:#241a0d;box-shadow:0 0 0 2px #5a451a}
+  .tl-icon{background:#4a3410}
+  .tl-main b{color:#ffe9bd}
+  .tl-thumb{background:#3a2a10}
+}
+/* ===== 1.3.25 紧急医疗卡速看 / 报告附件 / 提醒按宠物筛选 ===== */
+.emergency-top{width:100%;display:flex;align-items:center;gap:14px;text-align:left;margin:2px 0 12px;
+  background:linear-gradient(135deg,#fff1d6,#ffe0ae);border:2px solid #e8890c;border-radius:24px;
+  padding:15px 18px;box-shadow:var(--shadow);min-height:0;color:#5b3400}
+.emergency-top .e-icon{font-size:32px;width:56px;height:56px;border-radius:18px;background:#fff8e6;display:grid;place-items:center;flex:0 0 auto}
+.emergency-top .e-text{flex:1;min-width:0;display:grid;gap:1px}
+.emergency-top .e-text b{font-size:20px;color:#7a3d00}
+.emergency-top .e-text small{font-size:13px;color:#92580a}
+.emg-overlay{position:fixed;inset:0;z-index:45;background:linear-gradient(180deg,#ffe9bd,#fff8ea);overflow-y:auto;padding:14px 14px 28px}
+.emg-sheet{max-width:680px;margin:0 auto;background:#fffcf4;border:2px solid #f0cf8a;border-radius:26px;padding:18px;box-shadow:var(--shadow)}
+.emg-head{display:flex;gap:14px;align-items:center}
+.emg-head img{width:92px;height:92px;object-fit:cover;border-radius:20px;background:#fdeed0;flex:0 0 auto}
+.emg-head .emg-fallback{width:92px;height:92px;border-radius:20px;background:linear-gradient(145deg,#ffd98a,#ffb84d);display:grid;place-items:center;font-size:46px;flex:0 0 auto}
+.emg-head h2{margin:0;font-size:28px;color:#4a3208}
+.emg-head p{margin:2px 0 0;color:#8a6a38;font-size:14.5px}
+.emg-alert{background:#fdecec;border:1.5px solid #e8a0a0;color:#a02020;font-weight:800;border-radius:16px;padding:12px 14px;margin:14px 0 4px;font-size:16.5px;overflow-wrap:anywhere}
+.emg-sec{margin-top:16px}
+.emg-sec h3{margin:0 0 6px;font-size:16px;color:#92580a}
+.emg-sec p,.emg-sec li{font-size:15px;color:#3d2c17;overflow-wrap:anywhere}
+.emg-sec ul{margin:4px 0;padding-left:20px;line-height:1.7}
+.emg-sec p{margin:4px 0;line-height:1.65}
+.emg-none{color:#a07c4f!important}
+.confirm-badge{display:inline-block;padding:1px 9px;border-radius:999px;font-size:12px;font-weight:800;vertical-align:2px;margin-left:6px}
+.confirm-badge.yes{background:#e2f2e4;color:#1c6b34}
+.confirm-badge.no{background:#ffe9c4;color:#92580a}
+.emg-actions{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:20px}
+.emg-actions .primary{grid-column:1/-1;min-height:54px;font-size:16px}
+.emg-call{display:flex;align-items:center;justify-content:center;min-height:50px;border-radius:14px;background:#fdeecb;color:#92580a;font-weight:800;text-decoration:none;padding:10px}
+.photo-link-line{font-size:13px;color:#92580a;font-weight:700;overflow-wrap:anywhere}
+.attachment-body select{min-height:42px;margin-top:2px;padding:8px 10px;font-size:13.5px}
+@media(prefers-color-scheme:dark){
+  .emergency-top{background:linear-gradient(135deg,#45300e,#5a3d10);border-color:#d97706;color:#ffe9bd}
+  .emergency-top .e-icon{background:#4a3410}
+  .emergency-top .e-text b{color:#ffe9bd}.emergency-top .e-text small{color:#ffcf87}
+  .emg-overlay{background:linear-gradient(180deg,#3a2a10,#241a0d)}
+  .emg-sheet{background:#32240f;border-color:#5a451a}
+  .emg-head h2{color:#ffe9bd}.emg-head p{color:#c4a26e}
+  .emg-sec h3{color:#ffcf87}.emg-sec p,.emg-sec li{color:#f7ead2}
+  .emg-none{color:#c4a26e!important}
+  .emg-call{background:#4a3410;color:#ffcf87}
+}
+/* ===== 1.3.28 每只宠物一个直达入口 ===== */
+.pet-entry-row{display:grid;gap:10px;margin:0 0 14px}
+.pet-entry{width:100%;display:flex;align-items:center;gap:14px;text-align:left;min-height:0;
+  background:linear-gradient(135deg,#fff8e6,#ffe9bd);border:1.5px solid #f0cf8a;border-radius:24px;
+  padding:14px 18px;box-shadow:var(--shadow);color:#4a3208}
+.pet-entry .pe-icon{font-size:30px;width:56px;height:56px;border-radius:18px;background:#fff3d6;display:grid;place-items:center;flex:0 0 auto}
+.pet-entry .pe-text{flex:1;min-width:0;display:grid;gap:1px}
+.pet-entry .pe-text b{font-size:19px;color:#4a3208;overflow-wrap:anywhere}
+.pet-entry .pe-text small{font-size:13px;color:#a07c4f;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media(prefers-color-scheme:dark){
+  .pet-entry{background:linear-gradient(135deg,#3a2a10,#45300e);border-color:#5a451a;color:#ffe9bd}
+  .pet-entry .pe-icon{background:#4a3410}
+  .pet-entry .pe-text b{color:#ffe9bd}.pet-entry .pe-text small{color:#c4a26e}
+}
+
+/* ===== 1.3.30 排版整理：分组清晰、间距统一、标题层级、按钮对齐 ===== */
+main{padding:6px 16px 112px}
+.topbar{padding:22px 20px 4px}
+.topbar h1{font-size:31px}
+.feed-head{margin:26px 2px 12px;align-items:center}
+.feed-head h2{font-size:18px;font-weight:850;letter-spacing:.3px}
+.feed-head span{font-size:12px}
+#listView>.feed-head:first-of-type{margin-top:18px}
+.emergency-top{margin:10px 0 0;padding:13px 16px;border-radius:22px}
+.emergency-top .e-icon{width:50px;height:50px;font-size:28px;border-radius:16px}
+.emergency-top .e-text b{font-size:18px}
+.pet-entry-row{gap:10px;margin-bottom:12px}
+.pet-entry{padding:13px 16px;border-radius:22px}
+.pet-entry .pe-icon{width:50px;height:50px;font-size:27px;border-radius:16px}
+.pet-entry .pe-text b{font-size:18px}
+.searchbar{margin-bottom:10px}
+.searchbar input{min-height:46px}
+.chips{padding:0 0 12px;gap:8px}
+.chips button{min-height:38px;padding:7px 15px;font-size:14px}
+.list-head{margin:0 2px 10px}
+.case-list{gap:16px}
+.case-body{padding:13px 18px 15px;gap:3px}
+.home-photo{min-height:76px;border-radius:24px;font-size:21px;padding:15px 20px;margin-bottom:0}
+.home-photo .hp-icon{width:52px;height:52px;font-size:30px;border-radius:16px}
+.switch-row{padding:10px 4px 4px;gap:12px}
+.switch-row span{flex:1}
+.quick-row{gap:10px;margin:12px 0 0}
+.quick-row button{border-radius:18px;padding:12px 4px 10px}
+.home-sentence{margin-top:12px;padding:14px 16px;border-radius:24px}
+.home-sentence .hs-icon{width:50px;height:50px;font-size:27px;border-radius:16px}
+.home-sentence .hs-text b{font-size:18px}
+.home-stats{margin:10px 4px 0}
+.daily-quick{gap:8px}
+.daily-quick button{border-radius:16px;padding:12px 2px 9px}
+.today-card{border-radius:22px;padding:6px 16px}
+.card-grid{gap:10px}
+.card-grid button{border-radius:18px;padding:14px 4px 11px}
+.smart-row{gap:10px}
+.smart-row button{border-radius:20px;padding:13px 16px}
+.smart-row .s-icon{width:46px;height:46px;font-size:24px;border-radius:14px}
+.recent-strip{padding-bottom:4px}
+.card{border-radius:22px;padding:18px;margin-bottom:14px}
+.card h2{font-size:19px;margin:0 0 12px;color:#4a3208}
+.card h2[style]{margin-top:30px!important}
+.detail-head{margin-bottom:10px;align-items:center}
+.detail-head button{min-height:42px;padding:8px 16px;border-radius:999px}
+#detailTitle h2{font-size:27px}
+#detailTitle p{margin-bottom:12px}
+.entry-row{gap:10px;margin-bottom:10px}
+.entry-row .photo-entry{min-height:54px;border-radius:18px;font-size:15.5px;padding:10px 6px;display:flex;align-items:center;justify-content:center;text-align:center}
+.detail-tabs{grid-template-columns:repeat(4,1fr);gap:8px;padding-bottom:14px;margin-bottom:0}
+.detail-tabs button{min-height:44px;padding:8px 2px;font-size:14px;border-radius:14px;white-space:nowrap}
+.grid{gap:0 12px}
+label{margin-bottom:14px}
+.field{margin-bottom:14px}
+input,select,textarea{min-height:47px;border-radius:13px}
+.form-actions{gap:10px;margin-top:4px}
+.form-actions button{min-height:50px;border-radius:15px}
+.rec-list{gap:10px;margin-top:12px}
+.rec{border-radius:16px;padding:13px 15px}
+.photo-actions{gap:10px;margin-bottom:12px}
+.photo-actions button{min-height:56px;border-radius:16px}
+.attachment-list{gap:12px}
+.guide{border-radius:16px;padding:12px 14px;margin-bottom:12px}
+details.more summary{padding:10px 0}
+@media(prefers-color-scheme:dark){.card h2{color:#ffe9bd}}
+/* ===== 1.3.32 总设置 ===== */
+.set-status{margin:2px 0 10px}
+.set-pet-row{display:flex;align-items:center;gap:12px;padding:10px 2px;border-top:1px solid var(--line)}
+.set-pet-row:first-of-type{border-top:none}
+.set-pet-row .sp-main{flex:1;min-width:0}
+.set-pet-row .sp-main b{display:block;font-size:16px}
+.set-pet-row .sp-main small{color:var(--muted);font-size:13px}
+.set-pet-row input{width:24px;height:24px;min-height:0;margin:0;accent-color:var(--accent);flex:0 0 auto}
+.set-go{width:100%;margin-top:8px}
+
+/* ===== 1.3.37 排版整改：主页只留核心、次要折叠；详情四组导航 ===== */
+.feed-head{margin:30px 2px 12px}
+#listView>.feed-head:first-of-type{margin-top:20px}
+.emergency-top{padding:11px 14px;border-width:1.5px}
+.emergency-top .e-icon{width:44px;height:44px;font-size:24px}
+.emergency-top .e-text b{font-size:16.5px}
+.emergency-top .e-text small{font-size:12.5px}
+.pet-entry{padding:15px 16px}
+.case-list{gap:14px}
+.home-fold{background:#fffcf4;border:1px solid var(--line);border-radius:22px;padding:4px 16px;margin:14px 0;box-shadow:var(--shadow)}
+.home-fold>summary{cursor:pointer;font-weight:800;font-size:16px;color:#7a4d00;padding:14px 2px;list-style:none;display:flex;justify-content:space-between;align-items:center}
+.home-fold>summary::-webkit-details-marker{display:none}
+.home-fold>summary::after{content:"展开 ›";font-size:13px;color:var(--muted);font-weight:700}
+.home-fold[open]>summary::after{content:"收起 ⌄"}
+.home-fold .feed-head{margin:18px 2px 10px}
+.home-fold .feed-head h2{font-size:16.5px}
+.home-fold-inner{padding-bottom:14px}
+.home-more{margin-top:26px}
+.home-sentence{margin-top:0;padding:16px}
+.today-card{padding:8px 16px}
+.recent-item{width:124px}.recent-item img{width:124px;height:104px}
+.group-nav{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;margin:6px 0 10px}
+.group-nav button{min-height:52px;border-radius:18px;font-size:16px;background:#fffdf6;border:1px solid var(--line);color:#7a5a24;box-shadow:0 4px 14px rgba(205,130,20,.10);padding:8px 2px}
+.group-nav button.active{background:linear-gradient(135deg,#f6a609,#e8890c);color:#fff;border-color:transparent}
+.detail-tabs{grid-template-columns:repeat(3,1fr);gap:8px;padding-bottom:16px}
+.detail-tabs button{min-height:44px;background:#fdeed0;box-shadow:none;color:#7a5a24}
+.detail-tabs button.active{background:#92580a;color:#fff}
+#detailTitle h2{font-size:28px}
+.card{padding:20px;margin-bottom:16px}
+.card h2{margin:0 0 14px}
+.card h2[style]{margin-top:36px!important;padding-top:22px;border-top:1.5px dashed var(--line)}
+label{margin-bottom:16px}
+.cards-tools{display:grid;gap:10px;margin-bottom:16px}
+.cards-tools button{width:100%;min-height:56px;border-radius:18px;font-size:16px}
+#cardsPanel .card{box-shadow:none;background:#fff8e6}
+.detail-head button.danger{background:transparent;font-weight:500}
+@media(prefers-color-scheme:dark){
+  .home-fold{background:#32240f}
+  .home-fold>summary{color:#ffc65c}
+  .group-nav button{background:#32240f;color:#e8d3a8}
+  .detail-tabs button{background:#45300e;color:#e8d3a8}
+  .detail-tabs button.active{background:#92580a;color:#fff}
+  #cardsPanel .card{background:#2c2010}
+}
+</style>
+</head>
+
+<body>
+  <header class="topbar">
+    <div>
+      <h1 id="pageTitle">宠物档案</h1>
+      <p id="pageSub">一宠一档 · 本地优先</p>
+    </div>
+    <button id="newPetBtn" class="primary">＋ 添加</button>
+  </header>
+
+  <main>
+    <section id="listView">
+      <button type="button" class="emergency-top" id="homeEmergencyBtn"><span class="e-icon">🚑</span><span class="e-text"><b>紧急医疗卡 · 一键速看</b><small>过敏、病史、用药、紧急联系人，打开就能给兽医看（离线可用）</small></span><span class="hs-go">›</span></button>
+      <div class="feed-head"><h2>🐾 我的宠物</h2><span>一宠一档</span></div>
+      <div id="petEntryRow" class="pet-entry-row"></div>
+      <details class="home-fold"><summary>🔎 查找 / 筛选宠物</summary><div class="home-fold-inner">
+      <div class="searchbar">
+        <input id="searchInput" type="search" placeholder="搜名字、种类、品种">
+      </div>
+      <div class="chips" id="petFilter">
+        <button type="button" data-filter="" class="active">全部</button>
+        <button type="button" data-filter="猫">猫</button>
+        <button type="button" data-filter="狗">狗</button>
+        <button type="button" data-filter="兔子">兔子</button><button type="button" data-filter="仓鼠">仓鼠</button><button type="button" data-filter="鸟">鸟</button><button type="button" data-filter="鱼">鱼</button><button type="button" data-filter="其他">其他</button>
+        <button type="button" data-filter="due">待提醒</button>
+        <button type="button" data-filter="sick">生病中</button>
+      </div>
+      </div></details>
+      <div class="list-head"><p id="listHint" class="hint"></p></div>
+      <div id="petList" class="case-list"></div>
+      <div id="emptyState" class="empty card" hidden>
+        <div class="empty-paw">🐾</div>
+        <h2>还没有宠物档案</h2>
+        <p class="hint">给家里的小家伙建个档，疫苗、驱虫、照片都记在这里。</p>
+        <div class="steps"><span>1. 添加宠物，填名字和种类</span><span>2. 填疫苗、驱虫的下次日期</span><span>3. 到期会在提醒页标出来</span></div>
+        <button id="emptyAddBtn" class="primary" type="button">添加第一只宠物</button>
+      </div>
+      <div id="homeFeed">
+        <div class="feed-head"><h2>✍️ 一句话记录</h2><span>说一句就记</span></div>
+        <button type="button" class="home-sentence" id="homeSentenceBtn">
+          <span class="hs-icon">✍️</span>
+          <span class="hs-text"><b>一句话记录 / 查询</b><small>如“喂了60克”“今天称重4.5公斤”“上次疫苗什么时候”</small></span>
+          <span class="hs-go">›</span>
+        </button>
+        <div class="feed-head"><h2>☀️ 今日提醒</h2><span>别错过日子</span></div>
+        <div class="today-card" id="homeToday"></div>
+        <p class="home-stats" id="homeStats"></p>
+        <details class="home-fold home-more"><summary>🧰 更多功能</summary><div class="home-fold-inner">
+          <details class="home-fold"><summary>📷 记录与日常</summary><div class="home-fold-inner">
+      <div class="feed-head"><h2>📷 记录</h2><span>拍照和一句话</span></div>
+      <button id="homePhotoBtn" class="primary home-photo" type="button"><span class="hp-icon">📷</span><span class="hp-text">拍照存档<small>带水印存进宠物档案，时间地点都有</small></span></button>
+      <label class="switch-row" style="padding:8px 4px 2px"><span>拍照同时存到相册（带水印，进“宠物档案”文件夹）</span><input id="saveAlbumHome" type="checkbox" checked></label>
+      <div class="quick-row" id="quickRow">
+        <button type="button" data-quick="add"><span class="q-icon">🐶</span>添加宠物</button>
+        <button type="button" data-quick="remind"><span class="q-icon">🔔</span>今日提醒</button>
+        <button type="button" data-quick="sync"><span class="q-icon">💾</span>备份</button>
+      </div>
+        <div class="feed-head"><h2>⚡ 日常快捷记录</h2><span>点一下就记</span></div>
+        <div class="daily-quick" id="homeDailyQuick">
+          <button type="button" data-home-daily="feed"><span>🍚</span>喂食</button>
+          <button type="button" data-home-daily="water"><span>💧</span>饮水</button>
+          <button type="button" data-home-daily="poop"><span>💩</span>排便</button>
+          <button type="button" data-home-daily="exercise"><span>🐾</span>运动</button>
+          <button type="button" data-home-daily="bath"><span>🛁</span>洗澡</button>
+          <button type="button" data-home-daily="weight"><span>⚖️</span>称重</button>
+        </div>
+        <div class="smart-row">
+          <button type="button" id="homeWalkBtn"><span class="s-icon">🦮</span><span class="s-main"><b>遛狗 / 运动计时</b><small>开始计时，结束自动记运动分钟</small></span><span class="hs-go">›</span></button>
+        </div>
+          </div></details>
+          <details class="home-fold"><summary>🧺 补货与实用卡片</summary><div class="home-fold-inner">
+        <div class="feed-head"><h2>🧺 用品补货</h2><span>快用完的都在这</span></div>
+        <div class="today-card" id="homeSupply"></div>
+        <div class="feed-head"><h2>🪪 实用卡片</h2><span>一键生成，可分享可打印</span></div>
+        <div class="card-grid" id="homeCards">
+          <button type="button" data-home-card="identity"><span>🪪</span>身份卡<small>带二维码</small></button>
+          <button type="button" data-home-card="lost"><span>🔎</span>走失卡<small>找它时用</small></button>
+          <button type="button" data-home-card="emergency"><span>🚑</span>紧急医疗卡<small>过敏病史</small></button>
+          <button type="button" data-home-card="boarding"><span>🏠</span>寄养交接单<small>交给照看人</small></button>
+          <button type="button" data-home-card="travel"><span>🧳</span>旅行资料包<small>疫苗证件</small></button>
+          <button type="button" data-home-card="memorial"><span>🕯️</span>纪念档案<small>它的一生</small></button>
+          <button type="button" data-home-card="medical"><span>🏥</span>医疗档案<small>就医给兽医</small></button>
+          <button type="button" data-home-card="timeline"><span>🌱</span>成长时间轴<small>一生串起来</small></button>
+          <button type="button" data-home-card="insurance"><span>🛡️</span>宠物保险<small>保单续保理赔</small></button>
+          <button type="button" data-home-card="loststatus"><span>🚨</span>走失状态<small>走失寻回记录</small></button>
+          <button type="button" data-home-card="compare"><span>🖼️</span>照片对比<small>不同阶段并排看</small></button>
+          <button type="button" data-home-card="foodbehavior"><span>🥣</span>食物与行为<small>换粮不适训练</small></button>
+        </div>
+          </div></details>
+          <details class="home-fold"><summary>📋 健康总结与智能建议</summary><div class="home-fold-inner">
+        <div class="feed-head"><h2>📋 健康总结 / 智能建议</h2><span>本机汇总，不诊断</span></div>
+        <div class="smart-row">
+          <button type="button" id="homeSummaryBtn"><span class="s-icon">📋</span><span class="s-main"><b>阶段总结</b><small>体重、疫苗、就诊、花费汇总导出</small></span><span class="hs-go">›</span></button>
+          <button type="button" id="homeSmartBtn"><span class="s-icon">🔔</span><span class="s-main"><b>智能建议</b><small id="homeSmartText">看看记录缺什么</small></span><span class="hs-go">›</span></button>
+          <button type="button" id="homeExpenseBtn"><span class="s-icon">💰</span><span class="s-main"><b>花费统计</b><small>本月、本年、近六个月和分类汇总</small></span><span class="hs-go">›</span></button>
+          <button type="button" id="homeDocBtn"><span class="s-icon">🪪</span><span class="s-main"><b>证件到期提醒</b><small>免疫证、登记证等到期前提醒</small></span><span class="hs-go">›</span></button>
+        </div>
+          </div></details>
+        </div></details>
+      </div>
+    </section>
+
+    <template id="tpl-remind"><section id="remindView" hidden>
+      <div class="list-head"><p id="remindHint" class="hint"></p></div>
+      <div class="chips" id="remindPetFilter" aria-label="按宠物筛选提醒"></div>
+      <div id="remindList" class="case-list"></div>
+      <div id="remindEmpty" class="empty card" hidden>
+        <h2>没有待提醒的事</h2>
+        <p>疫苗、驱虫、喂药、绝育计划、护理、预产期、粮快吃完，都会汇总到这里。开启下面的系统通知后到期会发通知；没开启时只在打开应用时显示。</p>
+      </div>
+      <div class="card" id="notifyCard">
+        <h2 style="margin-top:0">系统通知</h2>
+        <p class="hint">开启后，疫苗、驱虫、喂药、复诊、粮库存到期会发系统通知，锁屏也能看到，点开直达提醒页。不开启就只有应用内提醒。通知不承诺准时：手机省电模式、杀后台都可能让它延迟或不响，重要日子仍建议另设闹钟。</p>
+        <label class="switch-row">开启到期通知<input id="notifyEnabled" type="checkbox"></label>
+        <label>提前提醒<select id="notifyAdvance">
+          <option value="0">到期当天上午</option>
+          <option value="1">提前 1 天上午</option>
+          <option value="3">提前 3 天上午</option>
+          <option value="7">提前 7 天上午</option>
+        </select></label>
+        <p class="hint" id="notifyStatus"></p>
+      </div>
+      <div class="card" id="emergencyCard">
+        <details class="more" id="emergencyDetails"><summary>紧急联系（兽医 / 联系人）</summary>
+        <div class="grid">
+          <label>常用医院 / 兽医<input id="emgVet" placeholder="如 乡镇兽医站 张医生"></label>
+          <label>兽医电话<input id="emgVetPhone" type="tel" inputmode="tel" placeholder="手机号或座机"></label>
+          <label>紧急联系人<input id="emgName" placeholder="家人或朋友"></label>
+          <label>联系人电话<input id="emgPhone" type="tel" inputmode="tel"></label>
+        </div>
+        <div class="form-actions">
+          <button id="emgSaveBtn" class="primary" type="button">保存联系方式</button>
+          <a id="emgVetCall" class="call-btn" hidden>📞 打给兽医</a>
+          <a id="emgCall" class="call-btn" hidden>📞 打给联系人</a>
+        </div></details>
+      </div>
+    </section>
+
+    </template>
+    <template id="tpl-sync"><section id="syncView" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">本地备份</h2>
+        <p class="hint">不用注册，本地就能用，数据只存在这台手机上。换手机或卸载前，先导出一个备份文件（含照片）存好，新手机上导入就能接着用。导入前会先预览内容，并自动保留一份当前数据，导错了可回退。⚠️ 普通备份文件未加密，里面有全部档案、照片和电话，谁拿到谁能打开，别发给陌生人；存网盘或发给别人请用下面“加密备份导出（推荐）”；文件里不含登录信息。</p>
+        <div class="form-actions">
+          <button id="exportBtn" type="button">导出备份（未加密）</button>
+          <button id="importBtn" type="button">导入恢复</button>
+        </div>
+        <input id="importFile" type="file" accept="application/json,.json" hidden>
+        <p class="warning" id="backupStatus"></p>
+        <details class="more"><summary>换手机怎么迁移？卸载前注意什么？</summary>
+        <div class="steps">
+          <span>1. 旧手机：点上面“导出备份”，把备份文件存到网盘、发给自己或存电脑，别只留在旧手机里。</span>
+          <span>2. 新手机：装宠物档案，进备份页点“导入恢复”，选那份备份文件。</span>
+          <span>3. 导入时先看预览：宠物只数、记录、照片对不对；新手机已有档案就选“合并导入”，同一只宠物的记录会逐条合并，两边新增都保留，冲突会在预览里明示。</span>
+          <span>4. 确认新手机档案齐全后，再处理旧手机。</span>
+          <span>⚠️ 卸载应用会删掉本机全部档案，自动备份也一起没。卸载前务必先导出备份并确认文件能找到。</span>
+        </div></details>
+        <div id="preImportBox" hidden>
+          <p class="warning" id="preImportText"></p>
+          <button id="preImportRollbackBtn" type="button" style="width:100%">回退到导入前的数据</button>
+        </div>
+      </div>
+      <div class="card account-card">
+        <div class="avatar" id="accountAvatar">?</div>
+        <div>
+          <h2 id="accountName">不用注册也能用</h2>
+          <p id="syncStatus">数据只存在这台手机上，不用注册、不用联网。换手机前导出上面的备份就行。</p>
+        </div>
+      </div>
+      <div class="card">
+        <details class="more"><summary>高级选项：换手机备份（不懂就不用填）</summary>
+        <p class="warning">这一项大多数人用不上：不懂就不用填，上面导出备份文件就够了。只有想让数据自动备份到自己搭的备份服务、换手机自动恢复的人，才需要在这里填备份地址并建账号。登录信息只存在这台手机上，关闭后即清除。</p>
+        <label style="margin-top:14px">备份地址（高级）<input id="syncServer" placeholder="懂的人才填，不懂留空" inputmode="url"></label>
+        <label>账号<input id="syncUsername" placeholder="3到32位字母数字" autocomplete="username"></label>
+        <label id="syncPasswordWrap">密码<input id="syncPassword" type="password" placeholder="至少8位" autocomplete="current-password"></label>
+        <div class="switch-row"><span>自动备份</span><input id="syncAuto" type="checkbox"></div>
+        <div id="syncAuthActions" class="form-actions">
+          <button id="syncRegisterBtn" type="button" style="flex:1">新建账号</button>
+          <button id="syncLoginBtn" class="primary" type="button" style="flex:1">登录开启</button>
+        </div>
+        </details>
+        <button id="syncNowBtn" class="primary sync-big" type="button" hidden>立即备份</button>
+        <button id="syncLogoutBtn" class="ghost" type="button" hidden style="width:100%;margin-top:6px">关闭换手机备份</button>
+        <div id="syncConflict" hidden>
+          <p class="warning">这台手机和备份里的数据不一样。选一份保留，另一份会被覆盖。</p>
+          <div class="form-actions">
+            <button id="syncKeepLocalBtn" type="button">保留这台手机的，覆盖备份</button>
+            <button id="syncKeepCloudBtn" type="button">保留备份里的，覆盖这台手机</button>
+          </div>
+        </div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">关于与权限</h2>
+        <p class="hint">宠物档案 1.3.40 · 免费开源（MIT 许可证）· 无广告、无统计。</p>
+        <p class="hint">权限说明：联网只用于高级选项里的换手机备份，不开就不用联网；定位只在点拍照时问一次，申请精确定位给水印加地点（省、市、区、镇、村），位置只写进水印、不上传，不开也能拍、只是不带地点；拍照在应用内打开摄像头，需要相机权限，只在你点拍照时申请，拒绝也能用其他功能；选照片只读你选中的那张；拍照同时存相册开关开着时，带水印照片还会存一份到系统相册“宠物档案”文件夹（安卓9及以下要存储权限），关掉只存档案；通知只在你在提醒页主动开启后申请，用于到期提醒，拒绝不影响应用内提醒。</p>
+        <p class="hint">数据只存在这台手机上，卸载会删除，换手机不会自动带过去。重要档案请定期导出备份文件存好。系统通知可在提醒页开启，但不承诺准时，省电模式和杀后台可能让它延迟。</p>
+        <button id="adoptTipsBtn" type="button" style="width:100%;margin-top:6px">领养防骗提示</button>
+        <div id="adoptTips" hidden>
+          <h3>领养防骗提示</h3>
+          <p class="hint">领养前先核实，再交钱。以下情形要格外警惕：</p>
+          <ul class="hint" style="padding-left:20px;line-height:1.9">
+            <li>不交押金、运费：没见到猫狗，先让你转押金、运费、检疫费、笼子费的，多半有问题。</li>
+            <li>见面看猫狗：尽量当面看精神、吃喝和卫生情况，不只看照片。</li>
+            <li>合同留证：写清领养条件、健康情况、疫苗驱虫记录和退回约定，双方留一份。</li>
+            <li>警惕低价品种猫狗：品种猫狗价格低得离谱、还催你马上付款的，先停一停。</li>
+            <li>视频核实：不能见面时，要求实时视频，叫名字、看环境，别只信录好的视频。</li>
+            <li>留聊天记录：聊天、转账和承诺都截图保存，转账备注写清用途。</li>
+          </ul>
+          <p class="hint">对方催促、拒绝视频核实、只肯走陌生链接付款时，宁可放弃这次领养。</p>
+        </div>
+      </div>
+      <p class="hint" style="text-align:center">不用注册，数据就在这台手机上；换手机前导出备份就行。</p>
+    </section>
+
+    </template>
+    <template id="tpl-settings"><section id="settingsView" hidden>
+      <div class="card">
+        <h2 style="margin-top:0">📷 拍照与水印</h2>
+        <label class="switch-row"><span>拍照同时存到相册<small style="display:block;font-weight:400;color:var(--muted)">带水印版存进相册“宠物档案”文件夹；关掉只存档案。主页和照片页的开关是同一个。</small></span><input id="saveAlbumSettings" type="checkbox" checked></label>
+        <p class="hint set-status" id="setLocationStatus">定位水印：拍照时再确认。</p>
+        <button id="setLocationBtn" type="button" class="set-go">开启定位水印（水印带省、市、区、镇、村）</button>
+        <p class="hint">定位只在拍照时用，位置只写进照片水印，不上传。不开也能拍，只是水印不带地点。</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">🔔 提醒通知</h2>
+        <label class="switch-row"><span>开启到期通知<small style="display:block;font-weight:400;color:var(--muted)">疫苗、驱虫、喂药、复诊、粮库存到期发系统通知；不开就只有打开应用时能看到提醒。</small></span><input id="setNotifyEnabled" type="checkbox"></label>
+        <label>提前提醒<select id="setNotifyAdvance">
+          <option value="0">到期当天上午</option>
+          <option value="1">提前 1 天上午</option>
+          <option value="3">提前 3 天上午</option>
+          <option value="7">提前 7 天上午</option>
+        </select></label>
+        <p class="hint set-status" id="setNotifyStatus"></p>
+        <p class="hint">通知不承诺准时：手机省电模式、杀后台都可能让它延迟或不响，重要日子仍建议另设闹钟。提醒页里是同一套开关。</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">🍚 粮库存自动扣减</h2>
+        <p class="hint">开着时按每天克数自动扣库存、算还能吃几天，快吃完进提醒页。关掉库存就不随天数减少。切换时先把剩余结清到今天，不倒扣关着的日子。每天克数和库存数量在各宠物档案的日常页填。</p>
+        <div id="setFoodList"></div>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">🙋 主人信息</h2>
+        <p class="hint">身份卡、走失卡、寄养交接单上显示的主人和电话。保存时会填到全部宠物档案。</p>
+        <div class="grid">
+          <label>主人姓名<input id="setOwnerName" placeholder="卡片上显示"></label>
+          <label>主人电话<input id="setOwnerPhone" type="tel" inputmode="tel" placeholder="走失卡、身份卡联系用"></label>
+        </div>
+        <button id="setOwnerSaveBtn" class="primary set-go" type="button">保存主人信息到全部档案</button>
+        <h2>🚑 紧急联系</h2>
+        <p class="hint">紧急医疗卡和提醒页用的是同一份，改这里那边跟着变。</p>
+        <div class="grid">
+          <label>常用医院 / 兽医<input id="setEmgVet" placeholder="如 乡镇兽医站 张医生"></label>
+          <label>兽医电话<input id="setEmgVetPhone" type="tel" inputmode="tel" placeholder="手机号或座机"></label>
+          <label>紧急联系人<input id="setEmgName" placeholder="家人或朋友"></label>
+          <label>联系人电话<input id="setEmgPhone" type="tel" inputmode="tel"></label>
+        </div>
+        <button id="setEmgSaveBtn" class="primary set-go" type="button">保存紧急联系</button>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">💾 备份状态</h2>
+        <p class="warning set-status" id="setBackupStatus"></p>
+        <p class="hint set-status" id="setSyncStatus"></p>
+        <p class="hint">本机每次保存自动轮换保留最近 3 份，防数据损坏；防不了卸载和丢手机，重要档案仍要导出备份文件存到别处。</p>
+        <button id="setGoBackupBtn" class="primary set-go" type="button">去备份页导出 / 导入</button>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">ℹ️ 关于</h2>
+        <p class="hint set-status" id="setAboutText">宠物档案 1.3.40 · 一宠一档 · 本地优先</p>
+        <p class="hint">免费开源（MIT 许可证）· 无广告、无统计。不用注册，数据只存在这台手机上；卸载会删除，换手机前先导出备份。</p>
+        <p class="hint">权限说明：相机只在你点拍照时申请；定位只给水印加地点、不上传；通知只在你主动开启后申请；联网只用于备份页高级选项里的换手机备份，不开就不用联网。</p>
+      </div>
+    </section>
+
+    </template>
+    <template id="tpl-detail"><section id="detailView" hidden>
+      <div class="detail-head">
+        <button id="backBtn" type="button">← 返回</button>
+        <button id="deletePetBtn" class="danger" type="button">删除档案</button>
+      </div>
+      <div id="detailTitle"></div>
+      <div id="guideCard" class="guide" hidden><span id="guideText"></span><button id="guideBtn" type="button">去填</button></div>
+      <nav class="group-nav" aria-label="宠物档案分组">
+        <button type="button" data-group-nav="archive" class="active">🐾 档案</button>
+        <button type="button" data-group-nav="health">💉 健康</button>
+        <button type="button" data-group-nav="daily">🍚 日常</button>
+        <button type="button" data-group-nav="cards">🪪 卡片</button>
+      </nav>
+      <nav class="tabs detail-tabs" id="detailSubTabs" aria-label="宠物详情">
+        <button data-tab="basic" data-group="archive" class="active">基本档案</button>
+        <button data-tab="timeline" data-group="archive">🌱 时间轴</button>
+        <button data-tab="photos" data-group="archive" id="photosTabBtn">📷 照片</button>
+        <button data-tab="illness" data-group="health" hidden>生病疗程</button>
+        <button data-tab="health" data-group="health" hidden>疫苗喂药</button>
+        <button data-tab="visits" data-group="health" hidden>就诊体重</button>
+      </nav>
+
+      <form id="petForm" class="card">
+        <h2>基本档案</h2>
+        <p id="lockHint" class="lock-hint"></p>
+        <div class="grid">
+          <div class="field"><label for="pf-name">名字 *</label><input id="pf-name" name="name" required autocomplete="off"></div>
+          <div class="field"><label for="pf-species">种类</label><select id="pf-species" name="species"><option>猫</option><option>狗</option><option>兔子</option><option>仓鼠</option><option>鸟</option><option>鱼</option><option>其他</option></select></div>
+          <div class="field"><label for="pf-breed">品种</label><input id="pf-breed" name="breed" placeholder="如 拉布拉多 / 田园猫" autocomplete="off"></div>
+          <div class="field"><label for="pf-sex">性别</label><select id="pf-sex" name="sex"><option value="">未填</option><option>公</option><option>母</option></select></div>
+          <div class="field"><label for="pf-neutered">绝育</label><select id="pf-neutered" name="neutered"><option value="">未填</option><option>已绝育</option><option>未绝育</option></select></div>
+          <div class="field"><label for="pf-birth">出生日期</label><input id="pf-birth" name="birth_date" type="date"></div>
+          <div class="field"><label for="pf-weight">体重（kg）</label><input id="pf-weight" name="weight_kg" type="number" min="0" step="0.01" inputmode="decimal"></div>
+        </div>
+        <details class="more"><summary>更多信息（毛色、芯片、兽医等）</summary><div class="grid">
+          <div class="field"><label for="pf-age">年龄备注</label><input id="pf-age" name="age_text" placeholder="不知道生日就填这里，如 约2岁" autocomplete="off"></div>
+          <div class="field"><label for="pf-color">毛色 / 特征</label><input id="pf-color" name="color" placeholder="如 黑色、左耳缺口，找它时认" autocomplete="off"></div>
+          <div class="field"><label for="pf-chip">芯片号</label><input id="pf-chip" name="chip_no" placeholder="没打芯片就空着" autocomplete="off"></div>
+          <div class="field"><label for="pf-neuter-plan">绝育计划日期</label><input id="pf-neuter-plan" name="neuter_plan_date" type="date"></div>
+          <div class="field"><label for="pf-adopt">到家纪念日</label><input id="pf-adopt" name="adopt_date" type="date"></div>
+          <div class="field"><label for="pf-adopt-source">来源</label><select id="pf-adopt-source" name="adopt_source"><option value="">未填</option><option>领养</option><option>购买</option><option>救助收养</option><option>自家繁殖</option><option>朋友赠送</option><option>其他</option></select></div>
+          <div class="field"><label for="pf-adopt-detail">来源说明</label><input id="pf-adopt-detail" name="adopt_source_detail" placeholder="如 救助站 / 朋友家生的 / 路边捡的" autocomplete="off"></div>
+          <div class="field"><label for="pf-vet">常用医院 / 兽医</label><input id="pf-vet" name="vet_name" placeholder="常去的那家" autocomplete="off"></div>
+          <div class="field"><label for="pf-vet-phone">兽医电话</label><input id="pf-vet-phone" name="vet_phone" type="tel" inputmode="tel" autocomplete="off"></div>
+        </div></details>
+        <div class="field"><label for="pf-allergy">过敏 / 忌口</label><input id="pf-allergy" name="allergy" placeholder="如 不能吃鸡肉、青霉素过敏，没有就空着" autocomplete="off"></div>
+        <div class="field"><label for="pf-allergy-status">过敏确认情况</label><select id="pf-allergy-status" name="allergy_status"><option value="">未标注</option><option value="confirmed">已确认（兽医确诊）</option><option value="unconfirmed">未确认（主人自记）</option></select></div>
+        <div class="field"><label for="pf-major">既往重大疾病（含已痊愈）</label><textarea id="pf-major" name="major_diseases" rows="2" placeholder="如 2024年得过猫瘟已痊愈、做过绝育以外的手术。生病疗程里记过的也会自动显示在紧急卡上"></textarea></div>
+        <div class="field"><label for="pf-major-status">病史确认情况</label><select id="pf-major-status" name="major_diseases_status"><option value="">未标注</option><option value="confirmed">已确认（兽医确诊）</option><option value="unconfirmed">未确认（主人自记）</option></select></div>
+        <div class="field"><label for="pf-special">特殊注意事项</label><textarea id="pf-special" name="special_notes" rows="2" placeholder="如 怕生要慢抱、不能用某种麻醉、心脏不好不能剧烈运动。紧急卡上单独显示"></textarea></div>
+        <div class="field"><label for="pf-personality">性格</label><textarea id="pf-personality" name="personality" rows="2" placeholder="如 亲人、怕生、贪吃、爱叫、胆小。寄养和走失卡会带上"></textarea></div>
+        <div class="field"><label for="pf-habits">生活习惯</label><textarea id="pf-habits" name="habits" rows="2" placeholder="如 睡猫窝、早上叫人、怕吸尘器、喜欢晒太阳"></textarea></div>
+        <div class="field"><label for="pf-note">备注</label><textarea id="pf-note" name="note" rows="3" placeholder="其他想记的"></textarea></div>
+        <div class="form-actions">
+          <button class="primary" type="submit">保存档案</button>
+          <span id="saveHint" class="hint"></span>
+        </div>
+      </form>
+
+      <section data-panel="cards" id="cardsPanel" hidden>
+        <div class="cards-tools">
+          <button id="emergencyViewBtn" class="photo-entry" type="button">🚑 紧急医疗卡 · 一键速看</button>
+          <button id="medicalExportBtn" class="photo-entry" type="button">🏥 医疗档案导出（就医给兽医看）</button>
+          <div id="cardsToolsExtra" class="cards-tools" style="margin:0"></div>
+        </div>
+        <div id="cardsPanelBody"></div>
+      </section>
+
+      <section data-panel="timeline" class="card" hidden>
+        <h2>🌱 成长时间轴</h2>
+        <p class="hint">不用重复记：体重、照片、疫苗、驱虫、喂药、就诊、护理、生病疗程会自动串到这条线上，按时间倒序。点一条能跳到原来的记录页。</p>
+        <div class="tl-summary" id="tlSummary"></div>
+        <div class="chips" id="tlFilter">
+          <button type="button" data-tl-filter="" class="active">全部</button>
+          <button type="button" data-tl-filter="health">💉 健康</button>
+          <button type="button" data-tl-filter="photo">📷 照片</button>
+          <button type="button" data-tl-filter="daily">🐾 日常成长</button>
+        </div>
+        <div id="tlList"></div>
+      </section>
+
+      <section data-panel="illness" class="card" hidden>
+        <h2>生病疗程</h2>
+        <p class="hint">一次生病建一个疗程：症状变化、每天吃药打卡、多次复诊、花费都记在一起。</p>
+        <form id="illnessForm" class="grid">
+          <label>病名 / 症状<input name="title" placeholder="如 拉肚子、猫瘟、皮肤病" required></label>
+          <label>开始日期<input name="start_date" type="date"></label>
+          <button class="primary" type="submit">新建疗程</button>
+        </form>
+        <div id="illnessList"></div>
+      </section>
+
+      <section data-panel="health" class="card" hidden>
+        <h2>疫苗记录</h2>
+        <form id="vaccineForm" class="grid">
+          <label>疫苗名<input name="name" placeholder="如 猫三联 / 狂犬" required></label>
+          <label>接种日期<input name="date" type="date"></label>
+          <label>下次日期<input name="next_date" type="date"></label>
+          <label>备注<input name="note" placeholder="医院、批号等"></label>
+          <label>重复周期（自动推算下次）<select name="cycle_days"><option value="">不自动</option><option value="182">每半年</option><option value="365" selected>每年</option><option value="1095">每三年</option></select></label>
+          <button class="primary" type="submit">添加疫苗记录</button>
+        </form>
+        <div id="vaccineList" class="rec-list"></div>
+        <h2 style="margin-top:28px">驱虫记录</h2>
+        <form id="dewormForm" class="grid">
+          <label>驱虫药<input name="name" placeholder="如 大宠爱 / 海乐妙" required></label>
+          <label>类型<select name="kind"><option>体内外</option><option>体内</option><option>体外</option></select></label>
+          <label>驱虫日期<input name="date" type="date"></label>
+          <label>下次日期<input name="next_date" type="date"></label>
+          <label>备注<input name="note"></label>
+          <label>重复周期（自动推算下次）<select name="cycle_days"><option value="">不自动</option><option value="30">每月</option><option value="90" selected>每三个月</option><option value="180">每半年</option></select></label>
+          <button class="primary" type="submit">添加驱虫记录</button>
+        </form>
+        <div id="dewormList" class="rec-list"></div>
+      <h2 style="margin-top:28px">日常喂药</h2>
+                <form id="medForm" class="grid">
+          <label>药名<input name="name" required></label>
+          <label>剂量<input name="dose" placeholder="如 半片 / 5ml"></label>
+          <label>开始用药日期<input name="start_date" type="date"></label>
+          <label>停药日期（没停就空着）<input name="stop_date" type="date"></label>
+          <label>当前状态<select name="status"><option value="正在服用" selected>正在服用</option><option value="已停药">已停药</option><option value="已完成">已完成</option></select></label>
+          <label>确认情况<select name="confirmed_status"><option value="unconfirmed" selected>未确认（主人自记）</option><option value="confirmed">已确认（兽医确诊）</option></select></label>
+          <label>开药医院<input name="prescriber_hospital" placeholder="哪家医院开的，可空"></label>
+          <label>开药兽医<input name="prescriber_vet" placeholder="兽医名字，可空"></label>
+          <label>药物来源<select name="med_source"><option value="">未标注</option><option value="医院开药">医院开药</option><option value="药店购买">药店购买</option><option value="网上购买">网上购买</option><option value="家里常备">家里常备</option><option value="其他">其他</option></select></label>
+          <label>下次喂药日期<input name="next_date" type="date"></label>
+          <label>备注<input name="note" placeholder="饭前饭后、疗程等"></label>
+          <button class="primary" type="submit">添加喂药记录</button>
+        </form>
+        <p class="hint">紧急医疗卡只把“正在服用”且没到停药日期的药标为当前用药；停药后在下面记录里点“停药”，还在吃点“确认还在吃”更新最后确认日期。</p>
+        <div id="medList" class="rec-list"></div>
+        <h2 style="margin-top:28px">🩺 定期体检</h2>
+        <form id="checkupForm" class="grid">
+          <label>上次体检日期<input name="checkup_last_date" type="date"></label>
+          <label>下次体检日期<input name="checkup_next_date" type="date"></label>
+          <label>体检周期（天）<input name="checkup_interval_days" type="number" min="30" max="1095" step="1" value="365"></label>
+          <button class="primary" type="submit">保存体检提醒</button>
+        </form>
+        <p class="hint" id="checkupHint"></p>
+        <h2 style="margin-top:28px">📌 自定义提醒</h2>
+        <form id="customForm" class="grid">
+          <label>事项<input name="title" placeholder="如 带它称重、换猫砂" required></label>
+          <label>提醒日期<input name="date" type="date" required></label>
+          <label>重复周期（天，空着只提醒一次）<input name="interval_days" type="number" min="1" max="1095" step="1" placeholder="如 30"></label>
+          <label>备注<input name="note"></label>
+          <button class="primary" type="submit">添加自定义提醒</button>
+        </form>
+        <div id="customList" class="rec-list"></div>
+            </section>
+
+
+      <section data-panel="daily" class="card" hidden>
+        <h2>喂食与粮库存</h2>
+        <form id="foodForm"><div class="grid">
+          <label>主粮<input name="food_name" placeholder="如 猫粮品牌 / 自制"></label>
+          <label>每天吃多少（克）<input name="food_daily_g" type="number" min="0" step="1" placeholder="如 60"></label>
+          <label>基准时还剩多少（kg）<input name="food_stock_kg" type="number" min="0" step="0.01" placeholder="如 2.5"></label>
+          <label>基准日期<input name="food_stock_date" type="date"></label>
+        </div>
+        <label class="switch-row">自动扣减<input name="food_auto_deduct" type="checkbox" checked></label>
+        <p class="hint" id="foodHint"></p>
+        <button class="primary sync-big" type="submit">保存喂食信息</button>
+        <button class="sync-big" id="foodRefillBtn" type="button">补粮叠加</button>
+        </form>
+        <h2 style="margin-top:28px">护理记录</h2>
+        <form id="careForm" class="grid">
+          <label>项目<select name="kind"><option>洗澡</option><option>剪指甲</option><option>梳毛</option><option>清耳朵</option><option>其他</option></select></label>
+          <label>日期<input name="date" type="date"></label>
+          <label>下次日期<input name="next_date" type="date"></label>
+          <label>备注<input name="note"></label>
+          <button class="primary" type="submit">添加护理记录</button>
+        </form>
+        <div id="careList" class="rec-list"></div>
+        <h2 style="margin-top:28px">发情 / 繁殖记录</h2>
+        <form id="breedForm" class="grid">
+          <label>情况<select name="kind"><option>发情</option><option>配种</option><option>怀孕</option><option>生产</option><option>哺乳</option></select></label>
+          <label>日期<input name="date" type="date"></label>
+          <label>预产期 / 下次关注<input name="due_date" type="date"></label>
+          <label>备注<input name="note" placeholder="如 生了几只、状态如何"></label>
+          <button class="primary" type="submit">添加繁殖记录</button>
+        </form>
+        <div id="breedList" class="rec-list"></div>
+      </section>
+
+      <section data-panel="visits" class="card" hidden>
+        <h2>就诊记录</h2>
+        <form id="visitForm"><div class="grid">
+          <label>就诊日期<input name="date" type="date"></label>
+          <label>医院<input name="hospital"></label>
+          <label>原因<input name="reason" placeholder="如 呕吐、体检、绝育"></label>
+          <label>花费（元）<input name="cost" type="number" min="0" step="0.01"></label>
+        </div>
+        <label>诊断与处理<textarea name="result" rows="3"></textarea></label>
+        <label>复诊建议<input name="followup_advice" placeholder="如 一周后复查血常规、吃完药回来复诊，没有就空着"></label>
+        <label>备注<input name="note"></label>
+        <button class="primary sync-big" type="submit">添加就诊记录</button>
+        </form>
+        <div id="visitList" class="rec-list"></div>
+        <h2 style="margin-top:28px">手术记录</h2>
+        <p class="hint">做过什么手术单独记，紧急卡和医疗档案都会带上。报告照片去照片页选“手术资料”分类，再关联到这次就诊或疗程。</p>
+        <form id="surgeryForm"><div class="grid">
+          <label>手术日期<input name="date" type="date"></label>
+          <label>手术名称<input name="name" placeholder="如 绝育、骨折内固定、拔牙" required></label>
+          <label>医院<input name="hospital"></label>
+          <label>花费（元）<input name="cost" type="number" min="0" step="0.01"></label>
+        </div>
+        <label>手术情况 / 结果<textarea name="result" rows="2" placeholder="如 手术顺利，术后观察一晚"></textarea></label>
+        <label>复诊建议<input name="followup_advice" placeholder="如 10天后拆线、一个月后复查片子"></label>
+        <label>备注<input name="note"></label>
+        <button class="primary sync-big" type="submit">添加手术记录</button>
+        </form>
+        <div id="surgeryList" class="rec-list"></div>
+      <h2 style="margin-top:28px">体重</h2>
+                <form id="weightForm" class="grid">
+          <label>日期<input name="date" type="date"></label>
+          <label>体重（kg）<input name="weight_kg" type="number" min="0.01" step="0.01" required></label>
+          <label>备注<input name="note"></label>
+          <button class="primary" type="submit">添加体重</button>
+        </form>
+        <div id="weightChart"></div>
+        <div id="weightList" class="rec-list"></div>
+            </section>
+
+
+      <section data-panel="photos" class="card" hidden>
+        <h2>照片</h2>
+        <div class="photo-actions">
+          <button id="photoBtn" class="primary" type="button">📷 拍照加水印</button>
+          <button id="galleryBtn" type="button">🖼 从相册选</button>
+        </div>
+        <p class="hint">拍照水印写明是哪只宠物的档案、日期时间和地点（省、市、区、镇、村）；反查不到镇村会写到能查到的最细一级并注明，没给定位或取不到位置时写“地点未获取”。</p>
+        <button id="locationBtn" class="ghost" type="button" style="padding-left:0">开启定位水印（可选）</button>
+        <label class="switch-row"><span>拍照同时存到相册（带水印，进“宠物档案”文件夹）</span><input id="saveAlbumDetail" type="checkbox" checked></label>
+        <div class="tabs" id="photoFilter" style="padding-bottom:6px">
+          <button type="button" data-photo-filter="" class="active">全部</button>
+          <button type="button" data-photo-filter="证件">证件</button>
+          <button type="button" data-photo-filter="疫苗本">疫苗本</button>
+          <button type="button" data-photo-filter="就诊">就诊</button>
+          <button type="button" data-photo-filter="日常">日常</button>
+          <button type="button" data-photo-filter="生病">生病</button>
+          <button type="button" data-photo-filter="血常规">血常规</button>
+          <button type="button" data-photo-filter="生化">生化</button>
+          <button type="button" data-photo-filter="影像">影像</button>
+          <button type="button" data-photo-filter="诊断报告">诊断报告</button>
+          <button type="button" data-photo-filter="手术资料">手术资料</button>
+          <button type="button" data-photo-filter="疫苗证明">疫苗证明</button>
+        </div>
+        <form id="photoForm" class="grid">
+          <input name="file" type="file" accept="image/png,image/jpeg,image/webp,image/gif" hidden>
+          <label>分类<select name="category"><option>日常</option><option>生病</option><option>证件</option><option>疫苗本</option><option>就诊</option><option>血常规</option><option>生化</option><option>影像</option><option>诊断报告</option><option>手术资料</option><option>疫苗证明</option></select></label>
+          <label>关联到（可选）<select name="link_target"><option value="">不关联</option></select></label>
+          <label>备注（可选）<input name="note" placeholder="选图前可先填，选完自动保存"></label>
+        </form>
+        <p class="hint">化验单、影像、诊断报告拍下来选对应分类（血常规 / 生化 / 影像 / 诊断报告 / 手术资料 / 疫苗证明），再关联到某次就诊或疗程，以后找报告不用靠日期猜；已存的照片也能在下面改关联。导出医疗档案会带上这些报告照片。照片会压缩后保存在这台手机上。</p>
+        <div id="photoList" class="attachment-list"></div>
+      </section>
+    </section>
+  </template>
+    </main>
+
+  <div id="modalMask" class="modal-mask" hidden>
+    <div class="modal" role="dialog" aria-modal="true">
+      <h3 id="modalTitle"></h3>
+      <p id="modalText"></p>
+      <label id="modalInputWrap" hidden>宠物名
+        <input id="modalInput" type="text" autocomplete="off" enterkeyhint="done" placeholder="宠物名">
+      </label>
+      <div id="modalChoices" class="modal-choices" hidden></div>
+      <div class="form-actions">
+        <button id="modalCancel" type="button">取消</button>
+        <button id="modalOk" class="primary" type="button">确定</button>
+      </div>
+    </div>
+  </div>
+
+  <nav class="bottom-nav" aria-label="主导航">
+    <button id="navPets" class="active" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="11" cy="4" r="2"/><circle cx="18" cy="8" r="2"/><circle cx="20" cy="16" r="2"/><path d="M9 10a5 5 0 0 1 5 5v3.5a3.5 3.5 0 0 1-6.84 1.045Q6.52 17.48 4.46 16.84A3.5 3.5 0 0 1 5.5 10Z"/></svg>
+      宠物</button>
+    <button id="navRemind" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 8a6 6 0 0 1 12 0c0 7 3 9 3 9H3s3-2 3-9"/><path d="M10.3 21a1.94 1.94 0 0 0 3.4 0"/></svg>
+      提醒</button>
+    <button id="navSync" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a9 9 0 1 1-2.64-6.36"/><polyline points="21 3 21 9 15 9"/></svg>
+      备份</button>
+    <button id="navSettings" type="button">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 1 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 1 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 1 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 1 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+      设置</button>
+  </nav>
+
+  <div id="toast" role="status" aria-live="polite"></div>
+  <div id="undoBar" hidden><span id="undoText"></span><button id="undoBtn" type="button">撤销</button></div>
+  <div id="saveErrorBar" hidden role="alert"><span>保存失败，修改还没存上。检查手机存储空间后重试。</span><button id="saveRetryBtn" type="button">重试保存</button></div>
+  <script src="app.js"></script>
+  <script src="features.js"></script>
+</body>
+</html>
