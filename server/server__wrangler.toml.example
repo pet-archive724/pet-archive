@@ -1,0 +1,10 @@
+# 复制为 wrangler.toml 后，把 database_id 换成你创建 D1 时给出的编号。
+# 管理员口令不要写在这里，用命令设置：npx wrangler secret put ADMIN_TOKEN
+name = "pet-case-sync"
+main = "src/worker.js"
+compatibility_date = "2024-11-01"
+
+[[d1_databases]]
+binding = "DB"
+database_name = "pet-case-db"
+database_id = "把这里换成你的D1编号"
